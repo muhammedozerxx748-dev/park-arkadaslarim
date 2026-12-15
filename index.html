@@ -419,7 +419,7 @@ const FP={elif:{sit:200,arms:{l:[-165,-440],r:[165,-440]}},can:{},zeynep:{sit:15
 let GT=0;const ABORT={abort:1};const alive=tok=>{if(tok!==GT)throw ABORT};
 function stopGame(){GT++;SR.stop();try{speechSynthesis.cancel()}catch(e){}RAF=null;try{if(window.P3D){P3D.hide();P3D.closePark();P3D.gameClose()}}catch(e){}}
 function intro(){stopGame();app.innerHTML=`<div class="intro"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="ibg">${PK.DEFS}${PK.parkBg()}${PK.cat({x:1240,y:760,s:.9,c:'#e8a15a',pat:'tabby',c2:'#f6dcb8',id:'ic1'})}${PK.cat({x:360,y:780,s:.7,c:'#f6f2ea',eye:'#5aa0e0',id:'ic2',flip:1})}</svg><div class="ibox"><p class="kurum">Dr. Gül Kahveci Eğitim Kurumları</p><h1>Park Arkadaşlarım</h1><p class="sub">Parkta yeni arkadaşlarla konuşmayı öğreniyorum 🐾</p><button class="big" id="yeni">✏️ Öğrencinin adını yaz</button>${DB.ogr.length?`<div class="olist">${DB.ogr.map(o=>`<button class="ob" data-o="${o.id}"><span>${o.girl===false?'👦':'👧'}</span>${esc(o.ad)}</button>`).join('')}</div>`:''}</div></div>`;
- setTimeout(()=>say('Dr. Gül Kahveci Eğitim Kurumları. Park Arkadaşlarım.'),400);$('yeni').onclick=()=>profil(null);app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{DB.sec=b.dataset.o;save();menu()})}
+ $('yeni').onclick=()=>profil(null);app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{DB.sec=b.dataset.o;save();menu()})}
 function profil(id){stopGame();const o=id?DB.ogr.find(x=>x.id===id):{girl:true,skin:'#f1c6a3',hair:'#4b2e1f',shirt:'#3e7cc4',pants:'#2f4057',acc:''};const P=Object.assign({},o);setTimeout(()=>avProf(P),0);
  const sw=(k,arr)=>`<div class="sw" data-k="${k}">${arr.map(c=>`<button style="background:${c}" data-v="${c}" class="${P[k]===c?'on':''}"></button>`).join('')}</div>`;
  app.innerHTML=`<header><button class="hb" id="hb">←</button><div class="ht"><b>${id?'Profili düzenle':'Yeni öğrenci'}</b><small>Dr. Gül Kahveci Eğitim Kurumları</small></div><span></span></header><main class="prof"><div class="pv"><svg viewBox="-130 -680 260 700" id="pv"></svg></div><div class="pf">
@@ -947,6 +947,11 @@ function prettify(r,scene){r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappi
 async function forest(scene,n,pick){const kinds=['lib_trees','lib_maple','lib_pine'];let any=false;for(const k of kinds){if(!(await libHas(k)))continue;any=true;await libScatter(scene,k,7,Math.floor(n/kinds.length),pick)}return any}
 async function nearTrees(scene,list){const kinds=['lib_trees','lib_maple','lib_pine'];for(let i=0;i<list.length;i++){const k=kinds[i%3];if(!(await libHas(k)))continue;await libPlace(scene,k,6+Math.random()*2.5,[[list[i][0],0,list[i][1],1,i]])}}
 
+/* mobil ses kilidi: ilk dokunuşta ses motorlarını etkinleştir */
+document.addEventListener('pointerdown',()=>{
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+  try{if(!window.__sesAcildi){window.__sesAcildi=1;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+},{capture:true,passive:true});
 window.P3D={portrait,wave,hide,openPark,closePark,gameOpen,gameFocus,gameTalk,gameWave,gameAllWave,gameHint,gameOnTap,screenOf,gameFx,gameAct,gameAuto,gameReset,gameClose,gameCan,driveOpen,driveCan,momVisible,avatarView,avatarShot,avatarCan,ready:true};
 window.dispatchEvent(new Event('p3d-ready'));
 
